@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Навигатор СВХ — ИМЭС (о-ТД25/ТР-01)</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card2: #273549;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-dark: #0284c7;
+    --green: #22c55e;
+    --yellow: #eab308;
+    --red: #ef4444;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding: 16px;
+  }
+  .container { max-width: 960px; margin: 0 auto; }
+  header {
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .badge {
+    display: inline-block;
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  h1 { font-size: 20px; margin-bottom: 6px; }
+  .sub { color: var(--muted); font-size: 13px; }
+  .tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-bottom: 16px;
+  }
+  .tab-btn {
+    background: var(--card);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: 0.2s;
+  }
+  .tab-btn.active {
+    background: var(--accent-dark);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .panel {
+    display: none;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+  }
+  .panel.active { display: block; }
+  h2 { font-size: 17px; margin-bottom: 12px; color: var(--accent); }
+  p { font-size: 14px; margin-bottom: 12px; color: #e2e8f0; }
+  label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; margin-top: 12px; }
+  select, input[type="date"] {
+    width: 100%;
+    padding: 10px 12px;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+  .box {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-top: 12px;
+  }
+  .step-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px;
+    background: var(--card2);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    border-left: 4px solid var(--accent);
+  }
+  .step-num {
+    background: var(--accent-dark);
+    color: #fff;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  .tag-green { color: var(--green); font-weight: 700; }
+  .tag-yellow { color: var(--yellow); font-weight: 700; }
+  .tag-red { color: var(--red); font-weight: 700; }
+  .op-card {
+    padding: 12px;
+    border-radius: 10px;
+    background: var(--card2);
+    margin-bottom: 10px;
+    border-left: 4px solid var(--border);
+  }
+  .op-card.g { border-left-color: var(--green); }
+  .op-card.y { border-left-color: var(--yellow); }
+  .op-card.r { border-left-color: var(--red); }
+  .check-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .check-row:last-child { border-bottom: none; }
+  input[type="checkbox"] { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--accent); }
+  .law-ref {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 20px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="badge">ИМЭС • Группа о-ТД25/ТР-01 • Zero-Install</div>
+    <h1>Интерактивный навигатор операций на СВХ</h1>
+    <div class="sub">ТК ЕАЭС (Гл. 16) • ФЗ № 289-ФЗ (Гл. 15) • Приказ ФТС России № 444 • КоАП РФ (Гл. 16)</div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="openTab('m1', this)">1. Симулятор СВХ</button>
+    <button class="tab-btn" onclick="openTab('m2', this)">2. Калькулятор сроков</button>
+    <button class="tab-btn" onclick="openTab('m3', this)">3. Светофор операций</button>
+    <button class="tab-btn" onclick="openTab('m4', this)">4. Инспектор ДО-1/2/3</button>
+    <button class="tab-btn" onclick="openTab('m5', this)">5. Выбор площадки и штрафы</button>
+  </div>
+
+  <!-- МОДУЛЬ 1 -->
+  <div id="m1" class="panel active">
+    <h2>Модуль 1. Пошаговый симулятор этапов временного хранения</h2>
+    <label for="transport">Выберите вид транспорта для формирования пакета документов:</label>
+    <select id="transport" onchange="updateDocs()">
+      <option value="CMR (международная товарно-транспортная накладная)">Автомобильный транспорт</option>
+      <option value="Коносамент (Bill of Lading)">Морской / речной транспорт</option>
+      <option value="Авианакладная (AWB)">Воздушный транспорт</option>
+      <option value="Железнодорожная накладная (СМГС)">Железнодорожный транспорт</option>
+    </select>
+
+    <div class="box">
+      <strong>Обязательный комплект документов (ст. 100 ТК ЕАЭС, Приказ ФТС № 444):</strong>
+      <p id="docList" style="margin-top:6px; margin-bottom:0; color:#38bdf8; font-weight:600;"></p>
+    </div>
+
+    <div style="margin-top:14px;">
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div><strong>Подача документов (≤ 3 часов):</strong> перевозчик или уполномоченное лицо направляет электронный пакет в ЕАИС ТО не позднее 3 часов после завершения транзита (прибытия).</div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div><strong>Регистрация постом (≤ 1 часа):</strong> таможенный орган регистрирует документы не позднее 1 часа и выдаёт электронное Подтверждение. В этот день возникает статус временного хранения.</div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <div><strong>Приёмка и отчёт ДО-1 (≤ 1 рабочего дня):</strong> после выгрузки товара в ЗТК владелец СВХ направляет отчёт ДО-1 с УКЭП в ЕАИС ТО не позднее следующего рабочего дня.</div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">4</div>
+        <div><strong>Хранение и подача ДТ (до 4 месяцев):</strong> запрещено пользоваться товаром (ст. 98 ТК ЕАЭС). Операции с вскрытием тары или маркировкой — только с разрешения поста (п. 2 ст. 102).</div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">5</div>
+        <div><strong>Выпуск и отчёт ДО-2 (≤ 1 рабочего дня):</strong> выдача груза со склада строго после электронного разрешения поста о выпуске ДТ, затем владелец СВХ отправляет ДО-2.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДУЛЬ 2 -->
+  <div id="m2" class="panel">
+    <h2>Модуль 2. Калькулятор предельных сроков хранения (ст. 101 ТК ЕАЭС)</h2>
+    <p>Устраняет ошибку применения старой нормы ТК ТС (2 мес. + продление): по ст. 101 ТК ЕАЭС действует единый срок 4 месяца со дня, следующего за днём регистрации документов постом.</p>
+    <div class="grid-2">
+      <div>
+        <label for="regDate">Дата регистрации документов постом:</label>
+        <input type="date" id="regDate" onchange="calcDates()">
+      </div>
+      <div>
+        <label for="cargoType">Категория товара:</label>
+        <select id="cargoType" onchange="calcDates()">
+          <option value="4">Коммерческая партия (единые 4 месяца)</option>
+          <option value="6">МПО и невостребованный багаж (6 месяцев)</option>
+          <option value="3d">Товары, запрещённые к ввозу (3 рабочих дня на вывоз)</option>
+        </select>
+      </div>
+    </div>
+    <div class="box" id="dateResult"></div>
+  </div>
+
+  <!-- МОДУЛЬ 3 -->
+  <div id="m3" class="panel">
+    <h2>Модуль 3. Светофор-классификатор операций на СВХ (ст. 102 ТК ЕАЭС)</h2>
+    <label for="opFilter">Фильтр по правовому режиму:</label>
+    <select id="opFilter" onchange="filterOps()">
+      <option value="all">Показать все операции</option>
+      <option value="g">Зелёный — без разрешения таможенного поста (п. 1 ст. 102)</option>
+      <option value="y">Жёлтый — строго с разрешения поста (п. 2 ст. 102)</option>
+      <option value="r">Красный — категорически запрещено (ст. 98 ТК ЕАЭС)</option>
+    </select>
+
+    <div style="margin-top:12px;" id="opsContainer">
+      <div class="op-card g">
+        <div class="tag-green">ЗЕЛЁНЫЙ • Без разрешения поста (п. 1 ст. 102 ТК ЕАЭС)</div>
+        <div>Внешний визуальный осмотр грузовых мест, измерение габаритов и взвешивание без вскрытия упаковки, перекладка и перемещение внутри зоны СВХ для сохранности.</div>
+      </div>
+      <div class="op-card y">
+        <div class="tag-yellow">ЖЁЛТЫЙ • Только по электронному разрешению поста (п. 2 ст. 102, Приказ № 444)</div>
+        <div>Нанесение кодов маркировки «Честный ЗНАК», отбор проб и образцов для сертификации (Решение ЕЭК № 4), вскрытие и ремонт повреждённой тары, перетарка и дробление партий. <em>Штраф за нарушение: ст. 16.14 КоАП РФ (до 20 000 руб.).</em></div>
+      </div>
+      <div class="op-card r">
+        <div class="tag-red">КРАСНЫЙ • Строго запрещено (п. 2 ст. 98, п. 3 ст. 102 ТК ЕАЭС)</div>
+        <div>Пользование и эксплуатация товаров, изменение их характеристик или кода ТН ВЭД ЕАЭС, вывоз груза с территории СВХ до регистрации выпуска ДТ. <em>Штраф за выдачу без разрешения: ст. 16.9 КоАП РФ (до 500 000 руб. с конфискацией).</em></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДУЛЬ 4 -->
+  <div id="m4" class="panel">
+    <h2>Модуль 4. Инспектор отчётности ДО-1, ДО-2 и ДО-3 (Приказ № 444)</h2>
+    <label for="formSelect">Выберите форму складского отчёта в ЕАИС ТО:</label>
+    <select id="formSelect" onchange="renderForm()">
+      <option value="do1">Форма ДО-1 — Отчёт о принятии товаров на хранение</option>
+      <option value="do2">Форма ДО-2 — Отчёт о выдаче товаров со склада</option>
+      <option value="do3">Форма ДО-3 — Сводный отчёт об остатках товаров</option>
+    </select>
+    <div class="box" id="formDetails"></div>
+  </div>
+
+  <!-- МОДУЛЬ 5 -->
+  <div id="m5" class="panel">
+    <h2>Модуль 5. Выбор площадки хранения и матрица санкций КоАП РФ</h2>
+    <div class="grid-2">
+      <div>
+        <label for="cargoProfile">Характер груза:</label>
+        <select id="cargoProfile" onchange="recommendSite()">
+          <option value="std">Обычный коммерческий или сборный груз</option>
+          <option value="reg">Регулярные крупные поставки одного импортёра</option>
+          <option value="oversize">Негабаритная техника / скоропорт / опасный груз</option>
+        </select>
+      </div>
+      <div>
+        <label for="guarantee">Готовность внести 100% обеспечение пошлин:</label>
+        <select id="guarantee" onchange="recommendSite()">
+          <option value="no">Нет (нужна финансовая гарантия владельца склада)</option>
+          <option value="yes">Да (готовы заморозить средства / дать банковскую гарантию)</option>
+        </select>
+      </div>
+    </div>
+    <div class="box" id="siteResult"></div>
+
+    <div class="box">
+      <strong>Ключевые штрафы Главы 16 КоАП РФ (для юр. лиц):</strong>
+      <div style="font-size:13px; margin-top:6px;">
+        • <strong>Ст. 16.9 КоАП РФ:</strong> выдача товара с СВХ без разрешения поста или утрата — <strong>300 000 – 500 000 руб.</strong><br>
+        • <strong>Ст. 16.14 КоАП РФ:</strong> операции (вскрытие, маркировка) без разрешения — <strong>5 000 – 20 000 руб.</strong><br>
+        • <strong>Ст. 16.15 КоАП РФ:</strong> просрочка подачи ДО-1 / ДО-2 / ДО-3 — <strong>20 000 – 50 000 руб.</strong><br>
+        • <strong>Ст. 16.16 КоАП РФ:</strong> нарушение 4-месячного срока хранения — <strong>50 000 – 100 000 руб.</strong> с конфискацией + задержание по Гл. 51 ТК ЕАЭС.
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Разработали: Зотов В. А., Круз-Алонсо Д. А. (группа о-ТД25/ТР-01, ИМЭС) • Москва, 2026
+  </footer>
+</div>
+
+<script>
+function openTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function updateDocs() {
+  const tr = document.getElementById('transport').value;
+  document.getElementById('docList').textContent =
+    tr + ' + Коммерческий инвойс + Упаковочный лист + Транзитная декларация (ТД)';
+}
+
+function fmtDate(d) {
+  return d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
+function calcDates() {
+  const val = document.getElementById('regDate').value;
+  const type = document.getElementById('cargoType').value;
+  if (!val) return;
+  const reg = new Date(val + 'T12:00:00');
+  const start = new Date(reg);
+  start.setDate(start.getDate() + 1);
+
+  let end = new Date(reg);
+  if (type === '3d') {
+    let added = 0;
+    while (added < 3) {
+      end.setDate(end.getDate() + 1);
+      if (end.getDay() !== 0 && end.getDay() !== 6) added++;
+    }
+  } else {
+    const months = parseInt(type, 10);
+    const origDay = end.getDate();
+    end.setMonth(end.getMonth() + months);
+    if (end.getDate() < origDay) end.setDate(0);
+  }
+
+  const buffer = new Date(end);
+  buffer.setDate(buffer.getDate() - 14);
+  const detain = new Date(end);
+  detain.setDate(detain.getDate() + 1);
+
+  let weekendNote = '';
+  if (end.getDay() === 0 || end.getDay() === 6) {
+    weekendNote = '<div style="color:#eab308; font-size:13px; margin-top:6px;">Примечание: дата истечения выпадает на выходной — по ст. 193 ГК РФ окончание переносится на ближайший рабочий день.</div>';
+  }
+
+  document.getElementById('dateResult').innerHTML = `
+    <div><strong>Начало течения срока (п. 2 ст. 101 ТК ЕАЭС):</strong> ${fmtDate(start)}</div>
+    <div style="margin-top:4px;"><strong>Рекомендуемая подача ДТ (буфер −14 дней):</strong> <span class="tag-yellow">${type === '3d' ? 'Немедленный обратный вывоз' : fmtDate(buffer)}</span></div>
+    <div style="margin-top:4px;"><strong>Предельный дедлайн хранения:</strong> <span class="tag-green">${fmtDate(end)}</span></div>
+    <div style="margin-top:4px;"><strong>Задержание груза по Гл. 51 ТК ЕАЭС и штраф ст. 16.16 КоАП:</strong> <span class="tag-red">с ${fmtDate(detain)}</span></div>
+    ${weekendNote}
+  `;
+}
+
+function filterOps() {
+  const f = document.getElementById('opFilter').value;
+  document.querySelectorAll('#opsContainer .op-card').forEach(c => {
+    c.style.display = (f === 'all' || c.classList.contains(f)) ? 'block' : 'none';
+  });
+}
+
+function renderForm() {
+  const f = document.getElementById('formSelect').value;
+  const data = {
+    do1: {
+      title: 'Срок подачи: не позднее 1 рабочего дня после фактической приёмки груза (УКЭП в ЕАИС ТО)',
+      items: [
+        'Номер и дата Подтверждения таможенного поста о регистрации документов',
+        'Реквизиты транспортных (CMR/AWB/коносамент) и коммерческих (инвойс) документов',
+        'Фактическое количество грузовых мест и вес брутто по результатам взвешивания на СВХ',
+        'Акт о расхождениях (если при выгрузке выявлены повреждения тары или недостача)'
+      ]
+    },
+    do2: {
+      title: 'Срок подачи: не позднее 1 рабочего дня после выдачи груза с СВХ (УКЭП в ЕАИС ТО)',
+      items: [
+        'Регистрационный номер декларации на товары (ДТ) с отметкой поста «Выпуск разрешён»',
+        'Ссылка на соответствующий отчёт ДО-1, по которому партия принималась на склад',
+        'Количество выдаваемых грузовых мест и вес брутто (полная или частичная выдача)',
+        'Дата и время фактического выезда транспортного средства из зоны таможенного контроля'
+      ]
+    },
+    do3: {
+      title: 'Срок подачи: в срок, указанный в требовании таможенного поста (обычно до 3 рабочих дней)',
+      items: [
+        'Сводный перечень всех партий товаров, числящихся на остатке СВХ на дату запроса',
+        'Номера отчётов ДО-1 и даты помещения каждой партии на временное хранение',
+        'Контроль остатка срока до 4-месячного дедлайна по статье 101 ТК ЕАЭС'
+      ]
+    }
+  };
+  const cur = data[f];
+  document.getElementById('formDetails').innerHTML =
+    `<strong>${cur.title}</strong><div style="margin-top:8px;">` +
+    cur.items.map(i => `<label class="check-row"><input type="checkbox"><span>${i}</span></label>`).join('') +
+    `</div>`;
+}
+
+function recommendSite() {
+  const p = document.getElementById('cargoProfile').value;
+  const g = document.getElementById('guarantee').value;
+  let html = '';
+  if (p === 'oversize' && g === 'yes') {
+    html = '<strong class="tag-green">Рекомендация: Склад получателя товаров (иное место по ст. 89 ФЗ № 289-ФЗ)</strong><p style="margin-top:6px; margin-bottom:0;">Оптимально для негабаритного оборудования и скоропорта. Потребуется заранее получить разрешение таможенного поста и оформить 100% обеспечение уплаты таможенных пошлин и налогов.</p>';
+  } else if (p === 'oversize' && g === 'no') {
+    html = '<strong class="tag-yellow">Внимание: Для склада получателя нужно 100% обеспечение платежей!</strong><p style="margin-top:6px; margin-bottom:0;">Без внесения обеспечения таможенный пост откажет в размещении на складе получателя. Выберите специализированный СВХ открытого типа с открытой площадкой или холодильной камерой (в Реестре ФТС 674 СВХ открытого типа).</p>';
+  } else if (p === 'reg') {
+    html = '<strong class="tag-green">Рекомендация: СВХ закрытого типа (ст. 88 ФЗ № 289-ФЗ)</strong><p style="margin-top:6px; margin-bottom:0;">Предназначен исключительно для грузов владельца склада (246 складов в Реестре ФТС в 2025 г.). Исключает зависимость от сторонних терминалов.</p>';
+  } else {
+    html = '<strong class="tag-green">Рекомендация: СВХ открытого типа (ст. 99 ТК ЕАЭС, ст. 88 ФЗ № 289-ФЗ)</strong><p style="margin-top:6px; margin-bottom:0;">Универсальный вариант (73,3% рынка — 674 склада в Реестре ФТС). Работает по публичному договору, финансовое обеспечение перед ФТС уже предоставлено владельцем СВХ.</p>';
+  }
+  document.getElementById('siteResult').innerHTML = html;
+}
+
+// Init
+document.getElementById('regDate').valueAsDate = new Date();
+updateDocs();
+calcDates();
+renderForm();
+recommendSite();
+</script>
+</body>
+</html>
